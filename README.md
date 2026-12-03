@@ -75,8 +75,28 @@ symfony proxy:domain:attach conference
 symfony serve -d --no-tls --port=8124   # http://conference.wip
 ```
 
-Keycloak and Mailpit don't run this way: log in with the form accounts below. Loading the
-fixtures again gives the proposals new ids (UUID v7), so links to old ones return 404.
+Keycloak runs from this project's compose file, on its own:
+
+```bash
+# the Mailpit of the other services isn't the "mailer" of this compose file: reach it on the host
+KC_SMTP_HOST=host.docker.internal podman compose up -d --wait keycloak   # http://localhost:8180, admin / admin
+```
+
+It imports `docker/keycloak/showcase-realm.json` on its first start only (its data lives in the
+container, not in a volume): after changing the realm, `podman compose rm -sf keycloak` and start it
+again. The realm accepts `http://conference.wip/*` as a redirect URI, and Keycloak reaches the
+backchannel logout at `host.docker.internal`, which podman also defines.
+
+Speakers can register themselves: the Keycloak sign-in page has a "Register" link, and Keycloak sends
+the address verification to Mailpit (`smtpServer` in the realm, `${KC_SMTP_HOST:mailer}`, read at
+import time). Following the link ends the login, and the app creates the user on their first visit,
+as for `alice` and `carol`. The app never handles a registration or a password itself.
+
+The emails go to a Mailpit running beside the other services (SMTP on 1025, its web UI on any free
+port, e.g. 18025 when `symfony serve` holds 8025): `MAILER_DSN=smtp://127.0.0.1:1025` in `.env.local`,
+then restart the server so that the Messenger worker sends with it.
+
+Loading the fixtures again gives the proposals new ids (UUID v7), so links to old ones return 404.
 
 ## Tests
 

@@ -28,6 +28,9 @@ services:
       KC_BOOTSTRAP_ADMIN_USERNAME: admin
       KC_BOOTSTRAP_ADMIN_PASSWORD: admin
       KC_HEALTH_ENABLED: "true"
+      # the realm sends its emails (address verification, password reset) to Mailpit
+      KC_SMTP_HOST: ${KC_SMTP_HOST:-mailer}
+      KC_SMTP_PORT: ${KC_SMTP_PORT:-1025}
     volumes:
       - ./docker/keycloak:/opt/keycloak/data/import:ro
     healthcheck:

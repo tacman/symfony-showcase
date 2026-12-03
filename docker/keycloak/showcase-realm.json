@@ -1,8 +1,15 @@
 {
   "realm": "showcase",
   "enabled": true,
-  "registrationAllowed": false,
+  "registrationAllowed": true,
+  "verifyEmail": true,
   "loginWithEmailAllowed": true,
+  "smtpServer": {
+    "host": "${KC_SMTP_HOST:mailer}",
+    "port": "${KC_SMTP_PORT:1025}",
+    "from": "noreply@conferences.example",
+    "fromDisplayName": "Conferences"
+  },
   "clients": [
     {
       "clientId": "showcase-app",
@@ -15,14 +22,15 @@
       "directAccessGrantsEnabled": false,
       "redirectUris": [
         "http://127.0.0.1:8124/*",
-        "http://localhost:8124/*"
+        "http://localhost:8124/*",
+        "http://conference.wip/*"
       ],
       "webOrigins": [
         "+"
       ],
       "attributes": {
         "pkce.code.challenge.method": "S256",
-        "post.logout.redirect.uris": "http://127.0.0.1:8124/*##http://localhost:8124/*",
+        "post.logout.redirect.uris": "http://127.0.0.1:8124/*##http://localhost:8124/*##http://conference.wip/*",
         "backchannel.logout.url": "http://host.docker.internal:8124/oidc/backchannel-logout",
         "backchannel.logout.session.required": "true"
       },
