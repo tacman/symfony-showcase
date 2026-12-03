@@ -83,3 +83,10 @@ form.inline {
 .flash-error {
     background: #ffebe9;
 }
+
+.try-it {
+    margin-top: 2rem;
+    padding: 1rem;
+    border: 1px dashed #999;
+    border-radius: 4px;
+}

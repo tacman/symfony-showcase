@@ -14,4 +14,22 @@
     {% else %}
         <p>No conference is planned yet.</p>
     {% endfor %}
+
+    {% if app.environment == 'dev' and not app.user %}
+        <aside class="try-it">
+            <h2>Try it</h2>
+            <p>The demo accounts of the fixtures and of the Keycloak realm, each with its own part of the app:</p>
+            <table>
+                <thead><tr><th>Account</th><th>Log in with</th><th>Try</th></tr></thead>
+                <tbody>
+                    <tr><td><code>admin@example.com</code> / <code>admin</code></td><td><a href="{{ path('app_login') }}">the staff form</a></td><td>the back office, user admin, impersonating a speaker</td></tr>
+                    <tr><td><code>organizer@example.com</code> / <code>organizer</code></td><td><a href="{{ path('app_login') }}">the staff form</a></td><td>editing conferences, sales, failed messages</td></tr>
+                    <tr><td><code>reviewer@example.com</code> / <code>reviewer</code></td><td><a href="{{ path('app_login') }}">the staff form</a></td><td>reviewing proposals, accepting or rejecting them (asks for the password again)</td></tr>
+                    <tr><td><code>alice</code> / <code>alice</code>, <code>carol</code> / <code>carol</code></td><td><a href="{{ path('_oidc_login_start_main') }}">Keycloak</a></td><td>submitting a talk, buying a ticket</td></tr>
+                    <tr><td>your own</td><td><a href="{{ path('_oidc_login_start_main', {signup: 1}) }}">Sign up</a></td><td>registering at Keycloak, verifying the address from the email</td></tr>
+                </tbody>
+            </table>
+            <p class="help-text">The emails the app and Keycloak send land in Mailpit. This box only shows in the dev environment.</p>
+        </aside>
+    {% endif %}
 {% endblock %}

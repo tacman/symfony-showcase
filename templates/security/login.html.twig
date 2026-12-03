@@ -27,6 +27,11 @@
     </form>
 
     {% if not re_authentication %}
-        <p>Speakers log in with their <a href="{{ path('_oidc_login_start_main') }}">conference account</a>.</p>
+        <h2>Speakers and attendees</h2>
+        <p>
+            <a class="button" href="{{ path('_oidc_login_start_main') }}">Log in with your conference account</a>
+            or <a href="{{ path('_oidc_login_start_main', {signup: 1}) }}">create one</a>.
+        </p>
+        <p class="help-text">The email and password form above is for the conference staff.</p>
     {% endif %}
 {% endblock %}

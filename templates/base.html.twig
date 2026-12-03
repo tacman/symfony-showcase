@@ -28,6 +28,7 @@
                     {{ logout_button(formAttr: {class: 'inline'}) }}
                 {% else %}
                     <a href="{{ path('app_login') }}">Log in</a>
+                    <a class="button" href="{{ path('_oidc_login_start_main', {signup: 1}) }}">Sign up</a>
                 {% endif %}
             </nav>
         </header>
