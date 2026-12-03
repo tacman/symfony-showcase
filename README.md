@@ -47,6 +47,37 @@ curl -H "Authorization: Bearer $TOKEN" http://127.0.0.1:8124/api/conferences/sym
 
 `/.well-known/api-catalog` lists the endpoints, and `/api/docs` describes them.
 
+### Without Docker (the `tac` branch)
+
+On a machine that already runs Postgres and RabbitMQ (here under podman, from `~/sites/docker`),
+skip `docker compose` and point the app at those services in `.env.local`:
+
+```dotenv
+DATABASE_URL="postgresql://USER:PASSWORD@127.0.0.1:5432/symfony_showcase?serverVersion=19&charset=utf8"
+RABBITMQ_DSN=amqp://USER:PASSWORD@127.0.0.1:5672
+# browse through the Symfony proxy; the travel agency stays on 127.0.0.1, PHP calls it itself
+DEFAULT_URI=http://conference.wip
+PAYMENT_CHECKOUT_URL=http://conference.wip/_fake/payments/checkout
+```
+
+- PHP needs the `amqp` extension (Homebrew: `brew install shivammathur/extensions/amqp@8.5`).
+- `config/packages/messenger.yaml` sends the events to the vhost `/`. A shared broker that gives
+  each app its own vhost may not have it:
+  `rabbitmqctl add_vhost / && rabbitmqctl set_permissions -p / USER '.*' '.*' '.*'`.
+- Then create the database and the transports, and load the data:
+
+```bash
+symfony console doctrine:database:create --if-not-exists
+symfony console doctrine:migrations:migrate -n
+symfony console messenger:setup-transports
+symfony console doctrine:fixtures:load -n
+symfony proxy:domain:attach conference
+symfony serve -d --no-tls --port=8124   # http://conference.wip
+```
+
+Keycloak and Mailpit don't run this way: log in with the form accounts below. Loading the
+fixtures again gives the proposals new ids (UUID v7), so links to old ones return 404.
+
 ## Tests
 
 ```bash
